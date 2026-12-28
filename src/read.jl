@@ -63,6 +63,7 @@ function parse(str::AbstractString; jsonlines::Bool=false,
         pos, tapeidx = jsonlines!(buf, pos, len, b, tape, Int64(1), checkint; kw...)
     else
         pos, tapeidx = read!(buf, pos, len, b, tape, Int64(1), Any, checkint; kw...)
+        checktrailing(buf, pos, len, Any)
     end
     @inbounds t = tape[1]
     if isobject(t)

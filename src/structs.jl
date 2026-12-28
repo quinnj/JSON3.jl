@@ -38,6 +38,7 @@ function parse(str::AbstractString, ::Type{T}; jsonlines::Bool=false, kw...) whe
         pos, x = readjsonlines(buf, pos, len, b, T; kw...)
     else
         pos, x = read(StructType(T), buf, pos, len, b, T; kw...)
+        checktrailing(buf, pos, len, T)
     end
     return x
 end
@@ -58,6 +59,7 @@ Incrementally update an instance of a mutable object `x` with the contents of `j
 function read!(str::AbstractString, x::T; kw...) where {T}
     buf, pos, len, b = _prepare_read(read_json_str(str), T)
     pos, x = read!(StructType(T), buf, pos, len, b, T, x; kw...)
+    checktrailing(buf, pos, len, T)
     return x
 end
 

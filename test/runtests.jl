@@ -1194,4 +1194,15 @@ string_with_extra_field = "{\"a\": 1, \"b\": 2}"
 @test JSON3.read("{\"topSpeed\":NaN,\"type\":\"car\",\"make\":\"M\",\"model\":\"S\",\"seatingCapacity\":5}",
                  Vehicle; allow_inf=true).topSpeed === NaN
 
+# 288: a top-level value must be the whole input, apart from whitespace
+for json in ("truex", "true false", "1 2", "[1] [2]", "{\"a\":1} garbage",
+             "nullx", "falsey", "\"a\" \"b\"", "1::[[[}}{sdfg")
+    @test_throws ArgumentError JSON3.read(json)
+end
+@test_throws ArgumentError JSON3.read("truex", Bool)
+@test_throws ArgumentError JSON3.read("[1] [2]", Vector{Int})
+@test_throws ArgumentError JSON3.read("{\"a\":1} x", Dict{String, Int})
+@test JSON3.read("  true \n") === true
+@test JSON3.read("\t[1]\r\n", Vector{Int}) == [1]
+
 end # @testset "JSON3"
