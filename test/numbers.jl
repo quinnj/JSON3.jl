@@ -39,10 +39,10 @@ StructTypes.StructType(::Type{NumAny}) = StructTypes.Struct()
     @test_throws ArgumentError JSON3.read("1e", Float64)
     @test_throws ArgumentError JSON3.read("1e", Any)
     @test_throws ArgumentError JSON3.read("{\"x\":1e}", NumF32)
-    # hex isn't JSON: the number ends at the 0
-    @test JSON3.read("0x10") === Int64(0)
-    @test JSON3.read("0x10", Int) === 0
-    @test JSON3.read("0x10", Any) === Int64(0)
+    # hex isn't JSON: the number ends at the 0, leaving trailing text
+    @test_throws ArgumentError JSON3.read("0x10")
+    @test_throws ArgumentError JSON3.read("0x10", Int)
+    @test_throws ArgumentError JSON3.read("0x10", Any)
     @test_throws ArgumentError JSON3.read("[0x10]")
     @test_throws ArgumentError JSON3.read("[0x1p3]", Vector{Float64})
     @test_throws ArgumentError JSON3.read("[0x10]", Vector{Int})

@@ -118,6 +118,18 @@ macro wh_done()
     end)
 end
 
+# a top-level value must be the whole input, apart from surrounding whitespace;
+# otherwise trailing text like `truex` or `[1] [2]` would be silently ignored
+function checktrailing(buf, pos, len, T)
+    while pos <= len
+        b = getbyte(buf, pos)
+        (b == UInt8('\t') || b == UInt8(' ') || b == UInt8('\n') || b == UInt8('\r')) || break
+        pos += 1
+    end
+    pos > len || invalid(InvalidChar, buf, pos, T)
+    return
+end
+
 const EMPTY   = UInt64(0b00000000) << 56
 const OBJECT  = UInt64(0b00000001) << 56
 const ARRAY   = UInt64(0b00000010) << 56
